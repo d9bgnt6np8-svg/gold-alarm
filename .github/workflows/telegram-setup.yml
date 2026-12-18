@@ -1,4 +1,3 @@
-
 name: Telegram Einrichtung
 
 on:
@@ -11,35 +10,51 @@ jobs:
   setup:
     runs-on: ubuntu-latest
     steps:
-      - name: Chat-ID ermitteln
+      - name: Telegram Diagnose
         env:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           python3 - <<'PY'
           import os, json, urllib.request
-          token = os.environ["TOKEN"]
+          import urllib.error
+
+          token = os.getenv("TOKEN", "").strip()
+          if not token:
+              raise SystemExit("FEHLER: Token fehlt")
+
           base = "https://api.telegram.org/bot" + token
-          try:
-              with urllib.request.urlopen(base + "/getUpdates") as r:
-                  data = json.load(r)
-              for update in reversed(data["result"]):
-                  msg = update.get("message", {})
-                  chat = msg.get("chat", {})
-                  if chat.get("type") == "private":
-                      payload = json.dumps({
-                          "chat_id": chat["id"],
-                          "text": "Deine Chat-ID: " + str(chat["id"])
-                      }).encode()
-                      req = urllib.request.Request(
-                          base + "/sendMessage",
-                          data=payload,
-                          headers={"Content-Type": "application/json"}
-                      )
-                      urllib.request.urlopen(req).close()
-                      print("Chat-ID per Telegram gesendet.")
-                      break
-              else:
-                  raise ValueError()
-          except Exception:
-              raise SystemExit("Einrichtung fehlgeschlagen") from None
+
+          def api(method, payload=None):
+              try:
+                  data = json.dumps(payload).encode() if payload else None
+                  req = urllib.request.Request(
+                      base + "/" + method,
+                      data=data,
+                      headers={"Content-Type": "application/json"}
+                  )
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return json.load(r)["result"]
+              except urllib.error.HTTPError as e:
+                  raise SystemExit(f"Telegram HTTP-Fehler: {e.code}") from None
+              except Exception:
+                  raise SystemExit("Verbindungsfehler") from None
+
+          bot = api("getMe")
+          print("Token ist gueltig.")
+          print("Bot: @" + bot["username"])
+
+          updates = api("getUpdates")
+          print("Nachrichten gefunden:", len(updates))
+
+          for update in reversed(updates):
+              chat = update.get("message", {}).get("chat", {})
+              if chat.get("type") == "private":
+                  api("sendMessage", {
+                      "chat_id": chat["id"],
+                      "text": "Deine Chat-ID: " + str(chat["id"])
+                  })
+                  print("Nachricht erfolgreich gesendet!")
+                  break
+          else:
+              raise SystemExit("Keine private Nachricht gefunden. Bot anschreiben!")
           PY
