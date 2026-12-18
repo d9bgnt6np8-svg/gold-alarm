@@ -1,0 +1,28 @@
+name: Gold Ticker
+
+on:
+  workflow_dispatch:
+  # Zeitplan nach Fertigstellung aktivieren:
+  # schedule:
+  #   - cron: '2-59/5 8-21 * * *'
+  #     timezone: Europe/Berlin
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gold-ticker
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gold Alarm
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_MODE: "1"
+        run: python3 gold_alarm.py
