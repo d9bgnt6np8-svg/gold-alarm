@@ -1,3 +1,4 @@
+
 name: Telegram Einrichtung
 
 on:
@@ -15,12 +16,11 @@ jobs:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           python3 - <<'PY'
-          import os, json, urllib.request
-          import urllib.error
+          import os, json, urllib.request, urllib.error
 
           token = os.getenv("TOKEN", "").strip()
           if not token:
-              raise SystemExit("FEHLER: Token fehlt")
+              raise SystemExit("Token fehlt!")
 
           base = "https://api.telegram.org/bot" + token
 
@@ -41,7 +41,6 @@ jobs:
 
           bot = api("getMe")
           print("Token ist gueltig.")
-          print("Bot: @" + bot["username"])
 
           updates = api("getUpdates")
           print("Nachrichten gefunden:", len(updates))
@@ -56,5 +55,5 @@ jobs:
                   print("Nachricht erfolgreich gesendet!")
                   break
           else:
-              raise SystemExit("Keine private Nachricht gefunden. Bot anschreiben!")
+              raise SystemExit("Keine private Nachricht gefunden!")
           PY
