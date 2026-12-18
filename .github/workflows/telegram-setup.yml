@@ -1,0 +1,45 @@
+
+name: Telegram Einrichtung
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chat-ID ermitteln
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request
+          token = os.environ["TOKEN"]
+          base = "https://api.telegram.org/bot" + token
+          try:
+              with urllib.request.urlopen(base + "/getUpdates") as r:
+                  data = json.load(r)
+              for update in reversed(data["result"]):
+                  msg = update.get("message", {})
+                  chat = msg.get("chat", {})
+                  if chat.get("type") == "private":
+                      payload = json.dumps({
+                          "chat_id": chat["id"],
+                          "text": "Deine Chat-ID: " + str(chat["id"])
+                      }).encode()
+                      req = urllib.request.Request(
+                          base + "/sendMessage",
+                          data=payload,
+                          headers={"Content-Type": "application/json"}
+                      )
+                      urllib.request.urlopen(req).close()
+                      print("Chat-ID per Telegram gesendet.")
+                      break
+              else:
+                  raise ValueError()
+          except Exception:
+              raise SystemExit("Einrichtung fehlgeschlagen") from None
+          PY
