@@ -5,7 +5,7 @@ import re
 
 base = "https://www.goldsilbershop.de"
 agent = "PrivateGoldAlarm/1.0"
-url = base + "/preisliste.html"
+url = base + "/goldbarren/1-g-goldbarren-diverse.html"
 
 robots = RobotFileParser()
 robots.set_url(base + "/robots.txt")
