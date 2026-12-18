@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 
 MAX_PRICE = Decimal("4000")
 MIN_DISCOUNT = Decimal("0.015")
-URL = "https://www.gold.de/tools/preis-unter-spot.php"
+URL = "https://www.gold.de/aufgeldtabelle/"
 AGENT = "PrivateGoldAlarm/1.0"
 
 def send_message(message):
