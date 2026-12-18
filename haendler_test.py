@@ -3,9 +3,9 @@ from urllib.robotparser import RobotFileParser
 from bs4 import BeautifulSoup
 import re
 
-base = "https://www.goldsilbershop.de"
+base = "https://www.heubach-edelmetalle.de"
 agent = "PrivateGoldAlarm/1.0"
-url = base + "/goldbarren/1-g-goldbarren-diverse.html"
+url = base + "/preisuebersicht"
 
 robots = RobotFileParser()
 robots.set_url(base + "/robots.txt")
